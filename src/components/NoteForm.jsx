@@ -54,7 +54,7 @@ const NoteForm = ({ setNotes }) => {
     <div className="container">
       <button
         onClick={handleToggle}
-        className="mb-6 border border-blue-400 rounded-md px-2 hover:bg-blue-400"
+        className="mb-6 p-1 bg-blue-400 text-white rounded hover:bg-blue-500"
       >
         {isVisible ? "Hide Form" : "Add Notes"}
       </button>
@@ -90,7 +90,7 @@ const NoteForm = ({ setNotes }) => {
           />
 
           <button className="w-full bg-blue-400 text-white py-2 rounded-md hover:bg-blue-500">
-            Add Note
+            Save Note
           </button>
         </form>
       )}

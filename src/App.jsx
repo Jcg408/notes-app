@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import NoteForm from "./components/NoteForm";
 import NoteList from "./components/NoteList";
+import { useConfirmModal } from "./components/hooks/useConfirmModal";
 
 const App = () => {
   const [notes, setNotes] = useState([]);
-
+  const {confirm, ConfirmationModal} = useConfirmModal();
+ 
   useEffect(() => {
     const fetchNotes = async () => {
       try {
@@ -19,30 +21,31 @@ const App = () => {
   }, []);
 
   const deleteNote = async (id) => {
-    const confirm = window.confirm("Confirm Delete?");
-    if (!confirm) return;
+    const accepted = await confirm();
+    if (!accepted) return;
 
     try {
-      const response = await fetch(`http://localhost:3001/api/notes/${id}`,{
+      const response = await fetch(`http://localhost:3001/api/notes/${id}`, {
         method: "DELETE",
       });
 
       if (!response.ok) {
         throw new Error("Failed to delete note");
       }
-      setNotes((prevNotes) => prevNotes.filter((note)=> note.id !== id));
-    }catch (error) {
+      setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+    } catch (error) {
       window.alert("Error deleting note");
-      console.error(error)
+      console.error(error);
     }
   };
 
   return (
     <div className="max-w-lg mx-auto mt-14 p-6 bg-gray-100 rounded-lg shadow-lg">
-      <h2 className="text-2xl font-bold text-center"> Notes App </h2>
+      <h2 className="text-2xl font-semibold italic text-center"> Note This </h2>
 
       <NoteForm notes={notes} setNotes={setNotes} />
       <NoteList notes={notes} deleteNote={deleteNote} />
+      {ConfirmationModal}
     </div>
   );
 };
