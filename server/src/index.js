@@ -67,6 +67,40 @@ app.delete("/api/notes/:id", async (req, res) => {
   }
 });
 
+app.put("/api/notes/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, priority, category, description } = req.body || {};
+
+    if (!title || !description) {
+      return res
+        .status(400)
+        .json({ error: "Title and Description are required" });
+    }
+
+    const result = await pool.query(
+      `UPDATE notes
+       SET title = $2,
+           priority = $3,
+           category = $4,
+           description = $5,
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING id, title, priority, category, description, created_at, updated_at`,
+      [id, title, priority, category, description],
+    );
+    
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Note not found" });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Error updating note:", error);
+    return res.status(500).json({ error: "Failed to update note" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });

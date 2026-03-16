@@ -5,6 +5,7 @@ import { useConfirmModal } from "./components/hooks/useConfirmModal";
 
 const App = () => {
   const [notes, setNotes] = useState([]);
+  const [editNote, setEditNote] = useState(null)
   const {confirm, ConfirmationModal} = useConfirmModal();
  
   useEffect(() => {
@@ -39,12 +40,19 @@ const App = () => {
     }
   };
 
+const updateNote = (id) => {
+  const selectedNote = notes.find((note) => note.id === id);
+  if (!selectedNote) return;
+  setEditNote(selectedNote);
+};
+
+
   return (
     <div className="max-w-lg mx-auto mt-14 p-6 bg-gray-100 rounded-lg shadow-lg">
       <h2 className="text-2xl font-semibold italic text-center"> Note This </h2>
 
-      <NoteForm notes={notes} setNotes={setNotes} />
-      <NoteList notes={notes} deleteNote={deleteNote} />
+      <NoteForm notes={notes} setNotes={setNotes} editNote={editNote} setEditNote={setEditNote}/>
+      <NoteList notes={notes} deleteNote={deleteNote} updateNote={updateNote}/>
       {ConfirmationModal}
     </div>
   );

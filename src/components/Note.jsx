@@ -1,4 +1,5 @@
-const Note = ({ note, deleteNote }) => {
+
+const Note = ({ note, deleteNote, updateNote }) => {
   return (
     <div className="mb-4">
       <h2>Title: {note.title}</h2>
