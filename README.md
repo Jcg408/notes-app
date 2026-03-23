@@ -1,6 +1,6 @@
-# Notes App (WIP)
+# Recipes App (WIP)
 
-A simple full-stack notes app built to practice CRUD operations with a modern web stack.
+A simple full-stack Recipes app built to practice CRUD operations with a modern web stack.
 
 ## Tech Stack
 
@@ -10,4 +10,4 @@ A simple full-stack notes app built to practice CRUD operations with a modern we
 
 ## Current Status
 
-Work in progress. The app currently supports creating, viewing, and deleting notes with data persisted in PostgreSQL.
+Work in progress. The app currently supports creating, viewing, and deleting Recipes with data persisted in PostgreSQL.

@@ -1,5 +1,35 @@
 import { useCallback, useRef, useState } from "react";
+import type { MouseEvent, ReactElement } from "react";
 import { createPortal } from "react-dom";
+
+type ConfirmOptions = {
+  title: string;
+  message: string;
+  confirmText: string;
+  cancelText: string;
+  danger: boolean;
+};
+
+type ConfirmModalProps = ConfirmOptions & {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+type ModalState = {
+  isOpen: boolean;
+  options: ConfirmOptions;
+};
+
+type ConfirmResolver = (result: boolean) => void;
+
+const defaultOptions: ConfirmOptions = {
+  title: "Confirm action",
+  message: "Are you sure? This action is irreversible!",
+  confirmText: "Confirm",
+  cancelText: "Cancel",
+  danger: true,
+};
 
 const ConfirmModal = ({
   isOpen,
@@ -10,7 +40,7 @@ const ConfirmModal = ({
   danger,
   onConfirm,
   onCancel,
-}) => {
+}: ConfirmModalProps): ReactElement | null => {
   if (!isOpen) return null;
 
   return createPortal(
@@ -23,7 +53,7 @@ const ConfirmModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e: MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         <h2 id="confirm-title" className="text-xl font-semibold">
           {title}
@@ -56,32 +86,28 @@ const ConfirmModal = ({
   );
 };
 
-const defaultOptions = {
-  title: "Confirm action",
-  message: "Are you sure? This action is irreversible!",
-  confirmText: "Confirm",
-  cancelText: "Cancel",
-  danger: true,
-};
-
-export function useConfirmModal() {
-  const [modalState, setModalState] = useState({
+export function useConfirmModal(): {
+  confirm: (options?: Partial<ConfirmOptions>) => Promise<boolean>;
+  ConfirmationModal: ReactElement | null;
+} {
+  const [modalState, setModalState] = useState<ModalState>({
     isOpen: false,
     options: defaultOptions,
   });
 
-  const resolverRef = useRef(null);
+  const resolverRef = useRef<ConfirmResolver | null>(null);
 
-  const close = useCallback((result) => {
+  const close = useCallback((result: boolean) => {
     if (resolverRef.current) {
       resolverRef.current(result);
       resolverRef.current = null;
     }
+
     setModalState((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
-  const confirm = useCallback((options = {}) => {
-    return new Promise((resolve) => {
+  const confirm = useCallback((options: Partial<ConfirmOptions> = {}) => {
+    return new Promise<boolean>((resolve) => {
       resolverRef.current = resolve;
       setModalState({
         isOpen: true,
@@ -90,7 +116,7 @@ export function useConfirmModal() {
     });
   }, []);
 
-  const ConfirmationModal = (
+  const ConfirmationModal: ReactElement | null = (
     <ConfirmModal
       isOpen={modalState.isOpen}
       {...modalState.options}

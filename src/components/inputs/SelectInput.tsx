@@ -1,4 +1,7 @@
-const SelectInput = ({ label, name, value, onChange, options }) => {
+import type { JSX} from "react";
+import type { InputFieldProps } from "../../types";
+
+const SelectInput = ({ label, name, value, onChange, options }:InputFieldProps):JSX.Element => {
   return (
     <div className="mb-4">
       <label htmlFor={name} className="block font-semibold">
